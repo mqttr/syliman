@@ -1,0 +1,38 @@
+/*
+Copyright © 2026 NAME HERE git@mro.land
+
+*/
+package cmd
+
+import (
+	"os"
+	"fmt"
+	"github.com/spf13/cobra"
+)
+
+
+
+// rootCmd represents the base command when called without any subcommands
+var rootCmd = &cobra.Command{
+	Use:   "syliman",
+	Short: "A Symbolic Link Manager (inspired by GNU stow) using a configuration file",
+	Long: `A symbolic link manager (inspired by GNU  stow), but designed to use a configuration file.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		fmt.Println()
+	},
+}
+
+// Execute adds all child commands to the root command and sets flags appropriately.
+// This is called by main.main(). It only needs to happen once to the rootCmd.
+func Execute() {
+	err := rootCmd.Execute()
+	if err != nil {
+		os.Exit(1)
+	}
+}
+
+func init() {
+	rootCmd.Flags().StringP("config", "c", "syliman.config.yaml", "Config file location")
+	rootCmd.Flags().BoolP("dry", "d", false, "Run through symbolic link changes without without making any file system changes")
+}
+
