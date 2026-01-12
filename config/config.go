@@ -2,6 +2,8 @@ package config
 
 import (
 	"os"
+	"strings"
+	"regexp"
 
 	"github.com/goccy/go-yaml"
 	"github.com/creasty/defaults"
@@ -55,10 +57,25 @@ func Load(configPath string) (*SylimanConfig, error) {
 		return nil, err
 	}
 
-	if err = yaml.Unmarshal(yamlFile, &config); err != nil {
+	if err = yaml.Unmarshal([]byte(replaceEnvironmentVars(string(yamlFile))), &config); err != nil {
 		return nil, err
 	}
 
 	return &config, nil
+}
+
+func replaceEnvironmentVars(input string) string {
+	environRegEx := regexp.MustCompile(`\$\{.*?\}`)
+	matches := environRegEx.FindAllString(input, -1)
+	if len(matches) == 0 {
+		return input
+	}
+	newInput := input
+	for _, match := range matches {
+		variableName := strings.Trim(match, "${}")
+		replacement := os.Getenv(variableName)
+		newInput = strings.ReplaceAll(newInput, match, replacement)
+	}
+	return newInput
 }
 
