@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"syliman/config"
+	"syliman/linkman"
 )
 
 
@@ -25,8 +26,16 @@ var rootCmd = &cobra.Command{
 		if err != nil {
 			os.Exit(1)
 		}
-		_, err = config.Load(configString)
+		conf, err := config.Load(configString)
 		if err != nil {
+			log.Fatalln(err)
+		}
+
+		dry, err := cmd.Flags().GetBool("dry")
+		if err != nil {
+			log.Fatalln(err)
+		}
+		if err = linkman.DoConfiguredLink(conf, dry); err != nil {
 			log.Fatalln(err)
 		}
 	},
