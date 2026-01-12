@@ -6,8 +6,11 @@ package cmd
 
 import (
 	"os"
-	"fmt"
+	"log"
+
 	"github.com/spf13/cobra"
+
+	"syliman/config"
 )
 
 
@@ -16,9 +19,16 @@ import (
 var rootCmd = &cobra.Command{
 	Use:   "syliman",
 	Short: "A Symbolic Link Manager (inspired by GNU stow) using a configuration file",
-	Long: `A symbolic link manager (inspired by GNU  stow), but designed to use a configuration file.`,
+	Long: `A symbolic link manager (inspired by GNU stow), but designed to use a configuration file.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println()
+		configString, err := cmd.Flags().GetString("config")
+		if err != nil {
+			os.Exit(1)
+		}
+		_, err = config.Load(configString)
+		if err != nil {
+			log.Fatalln(err)
+		}
 	},
 }
 
