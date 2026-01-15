@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"fmt"
 	"strings"
 	"regexp"
 
@@ -41,7 +42,6 @@ type SylimanCommand struct {
 
 type SylimanCollision struct {
 	Relink bool
-	Command string
 	Rename string
 	Replace bool
 }
@@ -59,6 +59,15 @@ func Load(configPath string) (*SylimanConfig, error) {
 
 	if err = yaml.Unmarshal([]byte(replaceEnvironmentVars(string(yamlFile))), &config); err != nil {
 		return nil, err
+	}
+
+	for label := range config.Links {
+		if config.Links[label].From == "" {
+			return nil, fmt.Errorf("Bad Config: 'From' is required in %s", label)
+		}
+		if config.Links[label].To == "" {
+			return nil, fmt.Errorf("Bad Config: 'To' is required in %s", label)
+		}
 	}
 
 	return &config, nil
