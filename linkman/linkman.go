@@ -8,9 +8,8 @@ import (
 )
 
 func DoConfiguredLink(conf *config.SylimanConfig, dryRun bool) error {
-	err := runCommandFromConfig(conf.Global.Commands.Before, dryRun)
-	if err != nil {
-		log.Fatalln(err)
+	err := runCommandFromConfig(conf.Global.Commands.Before, dryRun); if err != nil {
+		return err
 	}
 	
 	// TODO Identify order
@@ -24,9 +23,8 @@ func DoConfiguredLink(conf *config.SylimanConfig, dryRun bool) error {
 	// TODO Run after command
 	// TODO Revert on catastrophic failure
 
-	err = runCommandFromConfig(conf.Global.Commands.After, dryRun)
-	if err != nil {
-		log.Fatalln(err)
+	err = runCommandFromConfig(conf.Global.Commands.After, dryRun); if err != nil {
+		return err
 	}
 
 	return errors.New("Not implemented")
