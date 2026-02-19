@@ -18,4 +18,19 @@ links:
     required: false   # If this link fails all, all links are reverted
     relink: true      # If a symlink collision is found, relink it
     depends_on: null  # Specify another link label that must succeed for this one to also succeed
+  neovim:
+    from: "${HOME}/Documents/21-management/01-dotfiles/nvim"
+    to: "${HOME}/.config/nvim"
+    required: false
+    relink: true
+  zshrc:
+    from: "${HOME}/Documents/21-management/01-dotfiles/zsh/.zshrc"
+    to: "${HOME}/.config/zshrc"
+    required: false
+    relink: true
+  tmux:
+    from: "${HOME}/Documents/21-management/01-dotfiles/tmux"
+    to: "${HOME}/.config/tmux"
+    required: false
+    relink: true
 
