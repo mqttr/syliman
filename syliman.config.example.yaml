@@ -1,0 +1,21 @@
+# Use ${VAR} for environment variables
+
+global:
+  context: "." # Context to base all core relative paths from. Default is current working directory
+  commands:
+    before:
+      command: '' # Run commands before all links
+      context: ""
+    after:
+      command: null  # Run commands after all links
+      context: ""
+  catastrophic_fails: false # Synonymous to adding required: true to all links; takes priority over any required: false
+
+links:
+  kitty:
+    from: "${HOME}/Documents/21-management/01-dotfiles/kitty"      # Target to take this file from (relative locations are based on global.context) required
+    to: "${HOME}/.config/kitty"        # Target to attempt to create symbolic link at refuses some files like .config etc required
+    required: false   # If this link fails all, all links are reverted
+    relink: true      # If a symlink collision is found, relink it
+    depends_on: null  # Specify another link label that must succeed for this one to also succeed
+

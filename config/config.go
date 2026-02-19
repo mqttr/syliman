@@ -1,13 +1,14 @@
 package config
 
 import (
-	"os"
 	"fmt"
-	"strings"
+	"os"
+	"path"
 	"regexp"
+	"strings"
 
-	"github.com/goccy/go-yaml"
 	"github.com/creasty/defaults"
+	"github.com/goccy/go-yaml"
 )
 
 type SylimanConfig struct {
@@ -25,9 +26,8 @@ type SylimanLink struct {
 	From string
 	To string
 	Required bool
-	Collision *SylimanCollision
+	Relink bool
 	DependsOn string `yaml:"depends_on"`
-	commands *SylimanCommands
 }
 
 type SylimanCommands struct {
@@ -38,12 +38,6 @@ type SylimanCommands struct {
 type SylimanCommand struct {
 	Command string
 	Context string
-}
-
-type SylimanCollision struct {
-	Relink bool
-	Rename string
-	Replace bool
 }
 
 func Load(configPath string) (*SylimanConfig, error) {
@@ -68,6 +62,8 @@ func Load(configPath string) (*SylimanConfig, error) {
 		if config.Links[label].To == "" {
 			return nil, fmt.Errorf("Bad Config: 'To' is required in %s", label)
 		}
+		config.Links[label].To = makeLinksAbsolute(config.Global.Context, config.Links[label].To)
+		config.Links[label].From = makeLinksAbsolute(config.Global.Context, config.Links[label].From)
 	}
 
 	return &config, nil
@@ -86,5 +82,12 @@ func replaceEnvironmentVars(input string) string {
 		newInput = strings.ReplaceAll(newInput, match, replacement)
 	}
 	return newInput
+}
+
+func makeLinksAbsolute(globalContext string, linkTarget string) string {
+	if path.IsAbs(linkTarget) {
+		return linkTarget
+	}
+	return path.Join(globalContext, linkTarget)
 }
 
