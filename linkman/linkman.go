@@ -34,7 +34,7 @@ func DoConfiguredLink(conf *config.SylimanConfig, dryRun bool) error {
 		// TODO Do linking
 		stepOperationsCount := 0
 		if info, err := os.Lstat(link.To); err == nil {
-			oldFile := path.Join(filepath.Dir(link.To), info.Name() + ".old." + time.DateTime)
+			oldFile := path.Join(filepath.Dir(link.To), info.Name() + ".old." + time.Now().UTC().String())
 			if err := operationSteps.Move(link.To, oldFile); err != nil {
 				log.Printf("Failed to move %s: %s", link.To, err.Error())
 				if link.Required || conf.Global.CatastrophicFails {
